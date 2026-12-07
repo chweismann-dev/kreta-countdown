@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
-    "prepare-photos": "node tools/prepare.mjs"
+    "prepare-photos": "node tools/prepare.mjs",
+    "make-og": "node tools/make-og.mjs"
   },
   "devDependencies": {
     "@fontsource/figtree": "^5.3.1",
