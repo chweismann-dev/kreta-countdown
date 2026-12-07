@@ -11,7 +11,9 @@ const berlinFormat = new Intl.DateTimeFormat("en-CA", {
 
 /** Kalenderdatum in Berlin als "YYYY-MM-DD". */
 export function berlinDateString(now) {
-  return berlinFormat.format(now);
+  // formatToParts statt format: unabhängig davon, wie ein Browser "en-CA" darstellt.
+  const p = Object.fromEntries(berlinFormat.formatToParts(now).map(({ type, value }) => [type, value]));
+  return `${p.year}-${p.month}-${p.day}`;
 }
 
 /** Tage von fromYmd bis toYmd. Über UTC-Mitternacht gerechnet, daher ohne Sommerzeit-Effekte. */

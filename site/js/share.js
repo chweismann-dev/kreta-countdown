@@ -65,43 +65,61 @@ export async function renderShareImage(img, days, text) {
   );
 }
 
-/** Teilt das Bild über das Handy-Menü; ohne Datei-Teilen wird es heruntergeladen. */
-export async function shareOrDownload(blob, fileName, text) {
-  const file = new File([blob], fileName, { type: "image/jpeg" });
+/**
+ * Teilt die Datei über das Handy-Menü; ohne Datei-Teilen wird sie heruntergeladen.
+ * Wichtig: navigator.share() wird ohne vorheriges await aufgerufen. Safari erlaubt Teilen
+ * nur unmittelbar nach dem Antippen, deshalb muss die Datei schon fertig vorliegen.
+ */
+export async function shareOrDownload(file, text) {
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], text });
+      return "shared";
     } catch (err) {
-      if (err.name !== "AbortError") throw err; // Abbrechen im Teilen-Menü ist kein Fehler
+      if (err.name === "AbortError") return "cancelled"; // Abbrechen im Menü ist kein Fehler
+      if (err.name !== "NotAllowedError") throw err;
+      // NotAllowedError: Browser verweigert Teilen → Bild stattdessen speichern
     }
-    return "shared";
   }
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement("a"), { href: url, download: fileName });
+  download(file);
+  return "downloaded";
+}
+
+function download(file) {
+  const url = URL.createObjectURL(file);
+  const a = Object.assign(document.createElement("a"), { href: url, download: file.name });
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return "downloaded";
 }
 
 export function setupShare({ img, days, text, date, button, hint }) {
-  const fileName = `kreta-countdown-${date}.jpg`;
   const idleLabel = button.textContent;
-  button.disabled = false;
+  let file = null;
+
+  // Bild sofort vorbereiten, damit der Klick direkt teilen kann.
+  button.textContent = "Bild wird vorbereitet …";
+  renderShareImage(img, days, text)
+    .then((blob) => {
+      file = new File([blob], `kreta-countdown-${date}.jpg`, { type: "image/jpeg" });
+      button.textContent = idleLabel;
+      button.disabled = false;
+    })
+    .catch((err) => {
+      console.error(err);
+      button.hidden = true;
+      hint.textContent = "Das Teilen-Bild konnte nicht erstellt werden. Bitte lade die Seite neu.";
+    });
+
   button.addEventListener("click", async () => {
-    button.disabled = true;
-    button.textContent = "Bild wird erstellt …";
+    if (!file) return;
     try {
-      const blob = await renderShareImage(img, days, text);
-      const result = await shareOrDownload(blob, fileName, `${text} 🌊`);
+      const result = await shareOrDownload(file, `${text} 🌊`);
       if (result === "downloaded") hint.textContent = "Bild gespeichert. Du kannst es jetzt in WhatsApp senden.";
     } catch (err) {
       console.error(err);
       hint.textContent = "Teilen hat nicht geklappt. Bitte versuche es noch einmal.";
-    } finally {
-      button.disabled = false;
-      button.textContent = idleLabel;
     }
   });
 }

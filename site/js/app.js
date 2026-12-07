@@ -2,6 +2,7 @@ import { importKey, decryptBytes } from "./crypto.js";
 import { berlinDateString, daysUntilTrip, countdownText } from "./countdown.js";
 import { photoIndexForDate } from "./photoOfDay.js";
 import { setupShare } from "./share.js";
+import { photoErrorMessage } from "./errors.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -47,7 +48,8 @@ async function main() {
     requestAnimationFrame(() => img.classList.add("is-loaded"));
     setupShare({ img, days, text: countdownText(days), date: berlinDateString(now), button: $("share"), hint: $("share-hint") });
   } catch (err) {
-    console.info("Foto nicht verfügbar:", err.message);
+    console.info("Foto nicht verfügbar:", err.name, err.message);
+    $("photo-note").textContent = photoErrorMessage(err);
     $("photo-note").hidden = false;
     $("share").hidden = true;
     $("share-hint").hidden = true;

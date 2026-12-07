@@ -24,7 +24,7 @@ export async function generateKey() {
 /** base64url-Schlüssel → CryptoKey. Wirft bei falschem Format oder falscher Länge. */
 export async function importKey(b64url) {
   if (typeof b64url !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(b64url)) {
-    throw new Error("Ungültiger Schlüssel");
+    throw Object.assign(new Error("Ungültiger Schlüssel"), { name: "KeyError" });
   }
   return subtle.importKey("raw", fromBase64Url(b64url), "AES-GCM", false, ["encrypt", "decrypt"]);
 }
