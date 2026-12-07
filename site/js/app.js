@@ -45,7 +45,7 @@ async function main() {
     await img.decode();
     img.hidden = false;
     requestAnimationFrame(() => img.classList.add("is-loaded"));
-    setupShare({ img, text: countdownText(days), date: berlinDateString(now), button: $("share") });
+    setupShare({ img, days, text: countdownText(days), date: berlinDateString(now), button: $("share"), hint: $("share-hint") });
   } catch (err) {
     console.info("Foto nicht verfügbar:", err.message);
     $("photo-note").hidden = false;
