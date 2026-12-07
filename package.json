@@ -7,6 +7,8 @@
     "prepare-photos": "node tools/prepare.mjs"
   },
   "devDependencies": {
+    "@fontsource/figtree": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
     "sharp": "^0.35.6"
   }
 }

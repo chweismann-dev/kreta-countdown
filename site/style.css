@@ -1,0 +1,178 @@
+@font-face {
+  font-family: "Young Serif";
+  src: url("fonts/young-serif-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("fonts/figtree-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("fonts/figtree-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --sea: #12466b;        /* Libysches Meer */
+  --sea-deep: #0c3350;
+  --sand: #f2c6c2;       /* Elafonisi-Sandrosa */
+  --lime: #fbfaf7;       /* Kalkweiß */
+  --olive: #8a9a5b;
+  --rock: #3b3a36;
+  --display: "Young Serif", Georgia, serif;
+  --body: "Figtree", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--sea);
+  color: var(--lime);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(0, 58svh) auto;
+}
+
+/* Foto */
+.photo {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 82% 18%, #f6d9a8 0 7%, transparent 7.5%),
+    linear-gradient(to bottom, #9cc3d6 0 55%, #2f6f93 55% 100%);
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+.photo img.is-loaded { opacity: 1; }
+/* Weicher Übergang vom Foto ins Meer, damit die Zahl darüber lesbar bleibt */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 38%;
+  background: linear-gradient(to bottom, transparent, var(--sea));
+  pointer-events: none;
+}
+.photo-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem 30% 1.25rem;
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--sea-deep);
+  z-index: 1;
+}
+
+/* Textbereich */
+.panel {
+  position: relative;
+  z-index: 2;
+  padding: 0 1.25rem calc(2rem + env(safe-area-inset-bottom));
+  max-width: 34rem;
+}
+
+.count {
+  margin: -0.62em 0 0;   /* Zahl ragt wie ein Stempel ins Foto */
+  font-weight: 400;
+  line-height: 1;
+}
+.count-number {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(6.5rem, 34vw, 11rem);
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  color: var(--sand);
+  text-shadow: 0 0.04em 0.2em rgba(12, 51, 80, 0.35);
+}
+.count-number:empty { display: none; }
+.count-label {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 7vw, 2.25rem);
+  line-height: 1.15;
+}
+.count.is-sentence { margin-top: -0.2em; }
+.count.is-sentence .count-label { font-size: clamp(2.1rem, 10vw, 3.25rem); color: var(--sand); }
+
+.departure {
+  margin: 0.5rem 0 1.75rem;
+  color: color-mix(in srgb, var(--lime) 78%, var(--sea));
+}
+
+.share {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 1rem 1.75rem;
+  min-height: 3.25rem;
+  width: 100%;
+  max-width: 22rem;
+  font: 600 1.125rem/1 var(--body);
+  background: var(--sand);
+  color: var(--sea-deep);
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.share:hover:not(:disabled) { background: #f7d6d2; }
+.share:active:not(:disabled) { transform: scale(0.98); }
+.share:disabled { opacity: 0.45; cursor: default; }
+.share:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+
+.share-hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+  color: color-mix(in srgb, var(--lime) 65%, var(--sea));
+}
+
+/* Querformat / Desktop: Foto links, Text rechts */
+@media (min-width: 900px) {
+  .page {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.6fr) minmax(22rem, 1fr);
+    height: 100svh;
+  }
+  .photo::after {
+    inset: 0 0 0 auto;
+    width: 30%;
+    height: auto;
+    background: linear-gradient(to right, transparent, var(--sea));
+  }
+  .panel {
+    align-self: end;
+    padding: 3rem 3rem 3.5rem 0;
+    margin-left: -4rem;
+  }
+  .count { margin-top: 0; }
+  .count-number { font-size: clamp(8rem, 13vw, 13rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo img, .share { transition: none; }
+}
